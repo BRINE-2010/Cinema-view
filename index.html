@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080809">
+<title>SEATVIEW — Your Cinema Edition</title>
+<style>
+:root{--bg:#080809;--gold:#d7ae51;--red:#e50918}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f2ed;font-family:Arial,Helvetica,sans-serif}
+body{overflow-x:hidden}button{font:inherit}
+.app{width:min(1180px,100%);margin:auto;padding:20px 15px 45px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:25px}
+.brand{font-size:13px;font-weight:900;letter-spacing:.2em}.brand b{color:#ed3944}
+.tag,.eyebrow{font-size:10px;letter-spacing:.16em;color:#bbb;border:1px solid #35353b;background:#151519;border-radius:30px;padding:10px 13px}
+h1{font-size:clamp(35px,7vw,60px);line-height:1.02;letter-spacing:-.05em;margin:20px 0 12px}
+.intro{max-width:670px;color:#a8a8b0;line-height:1.6;font-size:15px;margin:0 0 27px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 13px}.head h2{font-size:12px;letter-spacing:.17em;margin:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:#aaa;font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.mapbox{border:1px solid #2b2b31;border-radius:19px;background:linear-gradient(#111115,#09090b 55%);padding:16px 10px 18px;overflow:hidden}
+.screen2d{width:84%;max-width:720px;height:56px;margin:4px auto 28px;border-radius:50% 50% 5px 5px/50% 50% 8px 8px;background:linear-gradient(#ff1825,#b9000b 65%,#480006);display:grid;place-items:center;letter-spacing:.32em;font-size:13px;font-weight:800;box-shadow:0 0 34px #e0001744}
+.tier{font-size:10px;letter-spacing:.2em;color:#a7a7af;text-align:center;margin:14px 0 10px}
+.map-scroll{overflow-x:auto;padding:8px 2px 13px;scrollbar-width:thin;scrollbar-color:#45454e #151519}
+.seat-map{min-width:850px;width:max-content;margin:auto}
+.seat-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.row-name{width:20px;flex:0 0 20px;text-align:center;color:#aaa;font-size:12px;font-weight:bold}
+.seat-line{display:flex;align-items:center;gap:6px}
+.seat{position:relative;flex:0 0 36px;width:36px;height:43px;border-radius:9px 9px 12px 12px;border:2px solid #454750;background:linear-gradient(145deg,#303138,#141519);color:#aaa;font-size:10px;font-weight:bold;box-shadow:inset 0 4px 0 #ffffff0c,0 3px 0 #050506;cursor:pointer;touch-action:manipulation}
+.seat:before{content:"";position:absolute;left:5px;right:5px;top:-5px;height:5px;border-radius:5px 5px 0 0;background:#505159}
+.seat.gold{background:linear-gradient(145deg,#85552d,#39200f);border-color:#d1a345;color:#f3d18a}
+.seat.gold:before{background:#e1bb5b}
+.seat.selected{background:#f0c75d!important;border-color:#fff!important;color:#211606!important;box-shadow:0 0 0 3px #f0c75d55,0 0 20px #f0c75d66}
+.seat.occupied{opacity:.23;text-decoration:line-through;cursor:not-allowed}
+.aisle-gap{width:24px;flex:0 0 24px}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:13px}
+.info{font-size:13px;color:#aaa;min-height:20px}.info strong{color:#fff}
+.primary,.secondary{border:0;border-radius:11px;padding:13px 17px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.primary{background:linear-gradient(135deg,#f0cb6a,#a97826);color:#1c1406}.primary:disabled{opacity:.35;cursor:not-allowed}
+.secondary{background:#1a1a20;border:1px solid #444;color:#eee}
+.note{font-size:12px;color:#85858e;line-height:1.6;margin-top:15px}
+.viewer{display:none;position:fixed;inset:0;z-index:10;background:#050507}.viewer.open{display:block}
+#three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vtop{position:absolute;z-index:3;top:0;left:0;right:0;padding:15px;background:linear-gradient(#050507dd,transparent);display:flex;justify-content:space-between;align-items:center}
+.vbrand{font-size:12px;font-weight:900;letter-spacing:.16em}
+.hint{position:absolute;z-index:2;top:74px;left:50%;transform:translateX(-50%);background:#080809b8;border:1px solid #ffffff2b;border-radius:30px;padding:8px 12px;color:#ddd;font-size:10px;white-space:nowrap}
+.hud{position:absolute;z-index:3;bottom:0;left:0;right:0;padding:55px 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#050507f2 42%);display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hudleft{max-width:54%}.kicker{color:#d8b253;font-size:10px;letter-spacing:.16em;font-weight:bold}
+.hud h2{font-size:21px;margin:6px 0}.hud p{font-size:12px;color:#aaa;margin:0;line-height:1.45}
+.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.controls button{padding:10px 11px;font-size:11px}
+.mode.active{background:#d6ae55;color:#1a1205;border-color:#d6ae55}
+@media(max-width:600px){.app{padding:17px 12px 30px}.tag{font-size:9px;padding:8px}.intro{font-size:14px}.head{align-items:flex-start;flex-direction:column}.mapbox{padding:14px 8px}.screen2d{height:49px}.footer{align-items:stretch}.footer .primary{width:100%}.hudleft{max-width:50%}.hud h2{font-size:19px}.controls{max-width:50%}}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="top"><div class="brand">SEAT<b>VIEW</b> / SCREEN 2</div><div class="tag">IMMERSIVE CINEMA</div></div>
+ <div class="eyebrow">2D SEAT MAP / 3D EXPERIENCE</div>
+ <h1>Choose your<br>perfect view.</h1>
+ <p class="intro">Choose a seat, then step into the auditorium. The camera moves to that seat's real position, with A recreation of your actual auditorium: burgundy walls, a low front stage, dark connected metal-framed seats, and rising rows.</p>
+ <div class="head"><h2>SELECT YOUR SEAT</h2><div class="legend"><span><i class="dot" style="background:#555963"></i>Silver</span><span><i class="dot" style="background:#c99b40"></i>Gold</span><span><i class="dot" style="background:#f0c75d"></i>Selected</span></div></div>
+ <section class="mapbox">
+  <div class="screen2d">SCREEN 2</div>
+  <div class="tier">SILVER · STANDARD</div><div class="map-scroll"><div class="seat-map"><div class="seat-row"><span class="row-name">J</span><div class="seat-line"><button type="button" class="seat silver available" data-row="J" data-seat="19" aria-label="Row J seat 19">19</button><button type="button" class="seat silver available" data-row="J" data-seat="18" aria-label="Row J seat 18">18</button><button type="button" class="seat silver available" data-row="J" data-seat="17" aria-label="Row J seat 17">17</button><button type="button" class="seat silver available" data-row="J" data-seat="16" aria-label="Row J seat 16">16</button><button type="button" class="seat silver available" data-row="J" data-seat="15" aria-label="Row J seat 15">15</button><button type="button" class="seat silver available" data-row="J" data-seat="14" aria-label="Row J seat 14">14</button><button type="button" class="seat silver available" data-row="J" data-seat="13" aria-label="Row J seat 13">13</button><button type="button" class="seat silver available" data-row="J" data-seat="12" aria-label="Row J seat 12">12</button><button type="button" class="seat silver available" data-row="J" data-seat="11" aria-label="Row J seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="J" data-seat="10" aria-label="Row J seat 10">10</button><button type="button" class="seat silver available" data-row="J" data-seat="09" aria-label="Row J seat 09">09</button><button type="button" class="seat silver available" data-row="J" data-seat="08" aria-label="Row J seat 08">08</button><button type="button" class="seat silver available" data-row="J" data-seat="07" aria-label="Row J seat 07">07</button><button type="button" class="seat silver available" data-row="J" data-seat="06" aria-label="Row J seat 06">06</button><button type="button" class="seat silver available" data-row="J" data-seat="05" aria-label="Row J seat 05">05</button><button type="button" class="seat silver available" data-row="J" data-seat="04" aria-label="Row J seat 04">04</button><button type="button" class="seat silver occupied" data-row="J" data-seat="03" disabled aria-label="Occupied seat">03</button><button type="button" class="seat silver available" data-row="J" data-seat="02" aria-label="Row J seat 02">02</button><button type="button" class="seat silver available" data-row="J" data-seat="01" aria-label="Row J seat 01">01</button></div></div><div class="seat-row"><span class="row-name">I</span><div class="seat-line"><button type="button" class="seat silver available" data-row="I" data-seat="19" aria-label="Row I seat 19">19</button><button type="button" class="seat silver available" data-row="I" data-seat="18" aria-label="Row I seat 18">18</button><button type="button" class="seat silver available" data-row="I" data-seat="17" aria-label="Row I seat 17">17</button><button type="button" class="seat silver available" data-row="I" data-seat="16" aria-label="Row I seat 16">16</button><button type="button" class="seat silver available" data-row="I" data-seat="15" aria-label="Row I seat 15">15</button><button type="button" class="seat silver available" data-row="I" data-seat="14" aria-label="Row I seat 14">14</button><button type="button" class="seat silver available" data-row="I" data-seat="13" aria-label="Row I seat 13">13</button><button type="button" class="seat silver available" data-row="I" data-seat="12" aria-label="Row I seat 12">12</button><button type="button" class="seat silver available" data-row="I" data-seat="11" aria-label="Row I seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="I" data-seat="10" aria-label="Row I seat 10">10</button><button type="button" class="seat silver available" data-row="I" data-seat="09" aria-label="Row I seat 09">09</button><button type="button" class="seat silver occupied" data-row="I" data-seat="08" disabled aria-label="Occupied seat">08</button><button type="button" class="seat silver available" data-row="I" data-seat="07" aria-label="Row I seat 07">07</button><button type="button" class="seat silver available" data-row="I" data-seat="06" aria-label="Row I seat 06">06</button><button type="button" class="seat silver available" data-row="I" data-seat="05" aria-label="Row I seat 05">05</button><button type="button" class="seat silver available" data-row="I" data-seat="04" aria-label="Row I seat 04">04</button><button type="button" class="seat silver available" data-row="I" data-seat="03" aria-label="Row I seat 03">03</button><button type="button" class="seat silver available" data-row="I" data-seat="02" aria-label="Row I seat 02">02</button><button type="button" class="seat silver available" data-row="I" data-seat="01" aria-label="Row I seat 01">01</button></div></div><div class="seat-row"><span class="row-name">H</span><div class="seat-line"><button type="button" class="seat silver available" data-row="H" data-seat="19" aria-label="Row H seat 19">19</button><button type="button" class="seat silver available" data-row="H" data-seat="18" aria-label="Row H seat 18">18</button><button type="button" class="seat silver available" data-row="H" data-seat="17" aria-label="Row H seat 17">17</button><button type="button" class="seat silver available" data-row="H" data-seat="16" aria-label="Row H seat 16">16</button><button type="button" class="seat silver available" data-row="H" data-seat="15" aria-label="Row H seat 15">15</button><button type="button" class="seat silver available" data-row="H" data-seat="14" aria-label="Row H seat 14">14</button><button type="button" class="seat silver available" data-row="H" data-seat="13" aria-label="Row H seat 13">13</button><button type="button" class="seat silver available" data-row="H" data-seat="12" aria-label="Row H seat 12">12</button><button type="button" class="seat silver available" data-row="H" data-seat="11" aria-label="Row H seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="H" data-seat="10" aria-label="Row H seat 10">10</button><button type="button" class="seat silver available" data-row="H" data-seat="09" aria-label="Row H seat 09">09</button><button type="button" class="seat silver available" data-row="H" data-seat="08" aria-label="Row H seat 08">08</button><button type="button" class="seat silver available" data-row="H" data-seat="07" aria-label="Row H seat 07">07</button><button type="button" class="seat silver occupied" data-row="H" data-seat="06" disabled aria-label="Occupied seat">06</button><button type="button" class="seat silver available" data-row="H" data-seat="05" aria-label="Row H seat 05">05</button><button type="button" class="seat silver available" data-row="H" data-seat="04" aria-label="Row H seat 04">04</button><button type="button" class="seat silver available" data-row="H" data-seat="03" aria-label="Row H seat 03">03</button><button type="button" class="seat silver available" data-row="H" data-seat="02" aria-label="Row H seat 02">02</button><button type="button" class="seat silver available" data-row="H" data-seat="01" aria-label="Row H seat 01">01</button></div></div><div class="seat-row"><span class="row-name">G</span><div class="seat-line"><button type="button" class="seat silver available" data-row="G" data-seat="19" aria-label="Row G seat 19">19</button><button type="button" class="seat silver available" data-row="G" data-seat="18" aria-label="Row G seat 18">18</button><button type="button" class="seat silver available" data-row="G" data-seat="17" aria-label="Row G seat 17">17</button><button type="button" class="seat silver available" data-row="G" data-seat="16" aria-label="Row G seat 16">16</button><button type="button" class="seat silver available" data-row="G" data-seat="15" aria-label="Row G seat 15">15</button><button type="button" class="seat silver available" data-row="G" data-seat="14" aria-label="Row G seat 14">14</button><button type="button" class="seat silver available" data-row="G" data-seat="13" aria-label="Row G seat 13">13</button><button type="button" class="seat silver available" data-row="G" data-seat="12" aria-label="Row G seat 12">12</button><button type="button" class="seat silver available" data-row="G" data-seat="11" aria-label="Row G seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="G" data-seat="10" aria-label="Row G seat 10">10</button><button type="button" class="seat silver available" data-row="G" data-seat="09" aria-label="Row G seat 09">09</button><button type="button" class="seat silver available" data-row="G" data-seat="08" aria-label="Row G seat 08">08</button><button type="button" class="seat silver available" data-row="G" data-seat="07" aria-label="Row G seat 07">07</button><button type="button" class="seat silver available" data-row="G" data-seat="06" aria-label="Row G seat 06">06</button><button type="button" class="seat silver available" data-row="G" data-seat="05" aria-label="Row G seat 05">05</button><button type="button" class="seat silver available" data-row="G" data-seat="04" aria-label="Row G seat 04">04</button><button type="button" class="seat silver available" data-row="G" data-seat="03" aria-label="Row G seat 03">03</button><button type="button" class="seat silver available" data-row="G" data-seat="02" aria-label="Row G seat 02">02</button><button type="button" class="seat silver available" data-row="G" data-seat="01" aria-label="Row G seat 01">01</button></div></div><div class="seat-row"><span class="row-name">F</span><div class="seat-line"><button type="button" class="seat silver available" data-row="F" data-seat="19" aria-label="Row F seat 19">19</button><button type="button" class="seat silver available" data-row="F" data-seat="18" aria-label="Row F seat 18">18</button><button type="button" class="seat silver available" data-row="F" data-seat="17" aria-label="Row F seat 17">17</button><button type="button" class="seat silver available" data-row="F" data-seat="16" aria-label="Row F seat 16">16</button><button type="button" class="seat silver available" data-row="F" data-seat="15" aria-label="Row F seat 15">15</button><button type="button" class="seat silver available" data-row="F" data-seat="14" aria-label="Row F seat 14">14</button><button type="button" class="seat silver available" data-row="F" data-seat="13" aria-label="Row F seat 13">13</button><button type="button" class="seat silver available" data-row="F" data-seat="12" aria-label="Row F seat 12">12</button><button type="button" class="seat silver available" data-row="F" data-seat="11" aria-label="Row F seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="F" data-seat="10" aria-label="Row F seat 10">10</button><button type="button" class="seat silver available" data-row="F" data-seat="09" aria-label="Row F seat 09">09</button><button type="button" class="seat silver available" data-row="F" data-seat="08" aria-label="Row F seat 08">08</button><button type="button" class="seat silver available" data-row="F" data-seat="07" aria-label="Row F seat 07">07</button><button type="button" class="seat silver available" data-row="F" data-seat="06" aria-label="Row F seat 06">06</button><button type="button" class="seat silver available" data-row="F" data-seat="05" aria-label="Row F seat 05">05</button><button type="button" class="seat silver available" data-row="F" data-seat="04" aria-label="Row F seat 04">04</button><button type="button" class="seat silver available" data-row="F" data-seat="03" aria-label="Row F seat 03">03</button><button type="button" class="seat silver occupied" data-row="F" data-seat="02" disabled aria-label="Occupied seat">02</button><button type="button" class="seat silver available" data-row="F" data-seat="01" aria-label="Row F seat 01">01</button></div></div><div class="seat-row"><span class="row-name">E</span><div class="seat-line"><button type="button" class="seat silver available" data-row="E" data-seat="19" aria-label="Row E seat 19">19</button><button type="button" class="seat silver available" data-row="E" data-seat="18" aria-label="Row E seat 18">18</button><button type="button" class="seat silver available" data-row="E" data-seat="17" aria-label="Row E seat 17">17</button><button type="button" class="seat silver available" data-row="E" data-seat="16" aria-label="Row E seat 16">16</button><button type="button" class="seat silver available" data-row="E" data-seat="15" aria-label="Row E seat 15">15</button><button type="button" class="seat silver available" data-row="E" data-seat="14" aria-label="Row E seat 14">14</button><button type="button" class="seat silver available" data-row="E" data-seat="13" aria-label="Row E seat 13">13</button><button type="button" class="seat silver available" data-row="E" data-seat="12" aria-label="Row E seat 12">12</button><button type="button" class="seat silver available" data-row="E" data-seat="11" aria-label="Row E seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="E" data-seat="10" aria-label="Row E seat 10">10</button><button type="button" class="seat silver occupied" data-row="E" data-seat="09" disabled aria-label="Occupied seat">09</button><button type="button" class="seat silver available" data-row="E" data-seat="08" aria-label="Row E seat 08">08</button><button type="button" class="seat silver available" data-row="E" data-seat="07" aria-label="Row E seat 07">07</button><button type="button" class="seat silver available" data-row="E" data-seat="06" aria-label="Row E seat 06">06</button><button type="button" class="seat silver available" data-row="E" data-seat="05" aria-label="Row E seat 05">05</button><button type="button" class="seat silver available" data-row="E" data-seat="04" aria-label="Row E seat 04">04</button><button type="button" class="seat silver available" data-row="E" data-seat="03" aria-label="Row E seat 03">03</button><button type="button" class="seat silver available" data-row="E" data-seat="02" aria-label="Row E seat 02">02</button><button type="button" class="seat silver available" data-row="E" data-seat="01" aria-label="Row E seat 01">01</button></div></div><div class="seat-row"><span class="row-name">D</span><div class="seat-line"><button type="button" class="seat silver available" data-row="D" data-seat="19" aria-label="Row D seat 19">19</button><button type="button" class="seat silver available" data-row="D" data-seat="18" aria-label="Row D seat 18">18</button><button type="button" class="seat silver available" data-row="D" data-seat="17" aria-label="Row D seat 17">17</button><button type="button" class="seat silver available" data-row="D" data-seat="16" aria-label="Row D seat 16">16</button><button type="button" class="seat silver available" data-row="D" data-seat="15" aria-label="Row D seat 15">15</button><button type="button" class="seat silver available" data-row="D" data-seat="14" aria-label="Row D seat 14">14</button><button type="button" class="seat silver available" data-row="D" data-seat="13" aria-label="Row D seat 13">13</button><button type="button" class="seat silver available" data-row="D" data-seat="12" aria-label="Row D seat 12">12</button><button type="button" class="seat silver available" data-row="D" data-seat="11" aria-label="Row D seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver occupied" data-row="D" data-seat="10" disabled aria-label="Occupied seat">10</button><button type="button" class="seat silver available" data-row="D" data-seat="09" aria-label="Row D seat 09">09</button><button type="button" class="seat silver available" data-row="D" data-seat="08" aria-label="Row D seat 08">08</button><button type="button" class="seat silver available" data-row="D" data-seat="07" aria-label="Row D seat 07">07</button><button type="button" class="seat silver available" data-row="D" data-seat="06" aria-label="Row D seat 06">06</button><button type="button" class="seat silver available" data-row="D" data-seat="05" aria-label="Row D seat 05">05</button><button type="button" class="seat silver available" data-row="D" data-seat="04" aria-label="Row D seat 04">04</button><button type="button" class="seat silver available" data-row="D" data-seat="03" aria-label="Row D seat 03">03</button><button type="button" class="seat silver available" data-row="D" data-seat="02" aria-label="Row D seat 02">02</button><button type="button" class="seat silver available" data-row="D" data-seat="01" aria-label="Row D seat 01">01</button></div></div><div class="seat-row"><span class="row-name">C</span><div class="seat-line"><button type="button" class="seat silver available" data-row="C" data-seat="19" aria-label="Row C seat 19">19</button><button type="button" class="seat silver available" data-row="C" data-seat="18" aria-label="Row C seat 18">18</button><button type="button" class="seat silver available" data-row="C" data-seat="17" aria-label="Row C seat 17">17</button><button type="button" class="seat silver available" data-row="C" data-seat="16" aria-label="Row C seat 16">16</button><button type="button" class="seat silver available" data-row="C" data-seat="15" aria-label="Row C seat 15">15</button><button type="button" class="seat silver available" data-row="C" data-seat="14" aria-label="Row C seat 14">14</button><button type="button" class="seat silver available" data-row="C" data-seat="13" aria-label="Row C seat 13">13</button><button type="button" class="seat silver available" data-row="C" data-seat="12" aria-label="Row C seat 12">12</button><button type="button" class="seat silver available" data-row="C" data-seat="11" aria-label="Row C seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat silver available" data-row="C" data-seat="10" aria-label="Row C seat 10">10</button><button type="button" class="seat silver available" data-row="C" data-seat="09" aria-label="Row C seat 09">09</button><button type="button" class="seat silver available" data-row="C" data-seat="08" aria-label="Row C seat 08">08</button><button type="button" class="seat silver available" data-row="C" data-seat="07" aria-label="Row C seat 07">07</button><button type="button" class="seat silver available" data-row="C" data-seat="06" aria-label="Row C seat 06">06</button><button type="button" class="seat silver available" data-row="C" data-seat="05" aria-label="Row C seat 05">05</button><button type="button" class="seat silver available" data-row="C" data-seat="04" aria-label="Row C seat 04">04</button><button type="button" class="seat silver available" data-row="C" data-seat="03" aria-label="Row C seat 03">03</button><button type="button" class="seat silver occupied" data-row="C" data-seat="02" disabled aria-label="Occupied seat">02</button><button type="button" class="seat silver available" data-row="C" data-seat="01" aria-label="Row C seat 01">01</button></div></div></div></div>
+  <div class="tier">GOLD · PREMIUM</div><div class="map-scroll"><div class="seat-map"><div class="seat-row"><span class="row-name">B</span><div class="seat-line"><button type="button" class="seat gold available" data-row="B" data-seat="19" aria-label="Row B seat 19">19</button><button type="button" class="seat gold available" data-row="B" data-seat="18" aria-label="Row B seat 18">18</button><button type="button" class="seat gold available" data-row="B" data-seat="17" aria-label="Row B seat 17">17</button><button type="button" class="seat gold available" data-row="B" data-seat="16" aria-label="Row B seat 16">16</button><button type="button" class="seat gold available" data-row="B" data-seat="15" aria-label="Row B seat 15">15</button><button type="button" class="seat gold available" data-row="B" data-seat="14" aria-label="Row B seat 14">14</button><button type="button" class="seat gold available" data-row="B" data-seat="13" aria-label="Row B seat 13">13</button><button type="button" class="seat gold available" data-row="B" data-seat="12" aria-label="Row B seat 12">12</button><button type="button" class="seat gold available" data-row="B" data-seat="11" aria-label="Row B seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat gold available" data-row="B" data-seat="10" aria-label="Row B seat 10">10</button><button type="button" class="seat gold available" data-row="B" data-seat="09" aria-label="Row B seat 09">09</button><button type="button" class="seat gold available" data-row="B" data-seat="08" aria-label="Row B seat 08">08</button><button type="button" class="seat gold available" data-row="B" data-seat="07" aria-label="Row B seat 07">07</button><button type="button" class="seat gold available" data-row="B" data-seat="06" aria-label="Row B seat 06">06</button><button type="button" class="seat gold available" data-row="B" data-seat="05" aria-label="Row B seat 05">05</button><button type="button" class="seat gold available" data-row="B" data-seat="04" aria-label="Row B seat 04">04</button><button type="button" class="seat gold occupied" data-row="B" data-seat="03" disabled aria-label="Occupied seat">03</button><button type="button" class="seat gold available" data-row="B" data-seat="02" aria-label="Row B seat 02">02</button><button type="button" class="seat gold available" data-row="B" data-seat="01" aria-label="Row B seat 01">01</button></div></div><div class="seat-row"><span class="row-name">A</span><div class="seat-line"><button type="button" class="seat gold available" data-row="A" data-seat="19" aria-label="Row A seat 19">19</button><button type="button" class="seat gold available" data-row="A" data-seat="18" aria-label="Row A seat 18">18</button><button type="button" class="seat gold available" data-row="A" data-seat="17" aria-label="Row A seat 17">17</button><button type="button" class="seat gold available" data-row="A" data-seat="16" aria-label="Row A seat 16">16</button><button type="button" class="seat gold available" data-row="A" data-seat="15" aria-label="Row A seat 15">15</button><button type="button" class="seat gold available" data-row="A" data-seat="14" aria-label="Row A seat 14">14</button><button type="button" class="seat gold available" data-row="A" data-seat="13" aria-label="Row A seat 13">13</button><button type="button" class="seat gold available" data-row="A" data-seat="12" aria-label="Row A seat 12">12</button><button type="button" class="seat gold available" data-row="A" data-seat="11" aria-label="Row A seat 11">11</button><span class="aisle-gap"></span><button type="button" class="seat gold available" data-row="A" data-seat="10" aria-label="Row A seat 10">10</button><button type="button" class="seat gold available" data-row="A" data-seat="09" aria-label="Row A seat 09">09</button><button type="button" class="seat gold available" data-row="A" data-seat="08" aria-label="Row A seat 08">08</button><button type="button" class="seat gold available" data-row="A" data-seat="07" aria-label="Row A seat 07">07</button><button type="button" class="seat gold occupied" data-row="A" data-seat="06" disabled aria-label="Occupied seat">06</button><button type="button" class="seat gold available" data-row="A" data-seat="05" aria-label="Row A seat 05">05</button><button type="button" class="seat gold available" data-row="A" data-seat="04" aria-label="Row A seat 04">04</button><button type="button" class="seat gold available" data-row="A" data-seat="03" aria-label="Row A seat 03">03</button><button type="button" class="seat gold available" data-row="A" data-seat="02" aria-label="Row A seat 02">02</button><button type="button" class="seat gold available" data-row="A" data-seat="01" aria-label="Row A seat 01">01</button></div></div></div></div>
+  <div class="footer"><div class="info" id="info">No seat selected</div><button class="primary" id="enter" disabled>Experience this seat ↗</button></div>
+ </section>
+ <p class="note">Gold rows A–B · Silver rows C–J. Inspired by your cinema photos: dark burgundy walls, teal side panels, a low stage and connected dark seats. Gold rows A–B sit higher at the back; Silver rows C–J are closer to the screen.</p>
+</main>
+<section class="viewer" id="viewer">
+ <canvas id="three"></canvas>
+ <div class="vtop"><div class="vbrand">SEATVIEW <span style="color:#e1b84f">/ IMMERSIVE 3D</span></div><button class="secondary" id="back">← Seat map</button></div>
+ <div class="hint" id="hint">Drag to look around · pinch to zoom in Explore mode</div>
+ <div class="hud"><div class="hudleft"><div class="kicker">YOUR PERSONAL VIEW</div><h2 id="seatTitle">Row C · Seat 08</h2><p id="seatDesc">Silver section · Seated eye-level view</p></div><div class="controls"><button class="secondary mode active" id="sit">Seated view</button><button class="secondary mode" id="explore">Explore 3D</button></div></div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(()=>{
+"use strict";
+let chosen=null,scene,camera,renderer,orbit,mode="sit",raf=0,yaw=0,pitch=0,drag=false,lastX=0,lastY=0;
+let mat,goldMetal,silverMetal,goldLeather,silverLeather,goldSeam,silverSeam,goldArm,silverArm;
+const seatGeometryCache=new Map();
+const $=id=>document.getElementById(id);
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".seat.available");if(!b)return;
+ document.querySelectorAll(".seat.selected").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");
+ chosen={row:b.dataset.row,num:Number(b.dataset.seat),gold:b.classList.contains("gold")};
+ $("info").innerHTML="Selected: <strong>Row "+chosen.row+" · Seat "+String(chosen.num).padStart(2,"0")+"</strong> · "+(chosen.gold?"Gold premium":"Silver standard");
+ $("enter").disabled=false;
+});
+$("enter").onclick=()=>{if(!chosen)return;$("viewer").classList.add("open");$("seatTitle").textContent="Row "+chosen.row+" · Seat "+String(chosen.num).padStart(2,"0");$("seatDesc").textContent=(chosen.gold?"Gold premium":"Silver standard")+" · Real auditorium · tiered seating";start();};
+$("back").onclick=()=>$("viewer").classList.remove("open");
+$("sit").onclick=()=>setMode("sit");$("explore").onclick=()=>setMode("explore");
+// J is the front row closest to the screen; A is the highest row at the back.
+const rowIndex={J:0,I:1,H:2,G:3,F:4,E:5,D:6,C:7,B:8,A:9};
+function rowZ(r){return -8.2+rowIndex[r]*1.72}
+function rowY(r){return rowIndex[r]*.39}
+function seatX(n){
+ // 19..11 on left; 10..1 on right with a generous central aisle
+ if(n>=11)return (10.5-n)*.83-.34;
+ return (10.5-n)*.83+.34;
+}
+function start(){if(!window.THREE||!THREE.OrbitControls){$("seatDesc").textContent="3D engine could not load. Please check your internet connection.";return;}try{if(!renderer)build();resize();setMode("sit")}catch(err){console.error("SEATVIEW 3D error:",err);$("seatDesc").textContent="The 3D scene could not start. Please refresh and try again.";}}
+function build(){
+ const canvas=$("three");scene=new THREE.Scene();scene.background=new THREE.Color(0x07070a);scene.fog=new THREE.Fog(0x09090c,28,75);
+ camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,160);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;
+ scene.add(new THREE.HemisphereLight(0xaab4d2,0x171016,1.25));
+ const key=new THREE.DirectionalLight(0xffdfbd,1.65);key.position.set(-3,17,5);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
+ const redLight=new THREE.PointLight(0xff6540,1.2,26);redLight.position.set(0,6,-14);scene.add(redLight);
+ mat=(c,r=.8,m=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e});
+ goldMetal=mat(0xd4a743,.32,.72);silverMetal=mat(0x555b66,.36,.7);goldLeather=mat(0x5a321b,.9);silverLeather=mat(0x203433,.96);goldSeam=mat(0x9a6839);silverSeam=mat(0x3b414c);goldArm=mat(0x82532b);silverArm=mat(0x303540);
+ const floor=mat(0x111316,.96),wall=mat(0x24171b,.92),side=mat(0x302025,.9);
+ const burgundy=mat(0x51252b,.86),tealPanel=mat(0x244044,.9),blackTrim=mat(0x090b0d,.8),stageCarpet=mat(0x111217,.98);
+ const steel=mat(0x737b79,.48,.58),seatFabric=mat(0x263b3a,.94),seatFabric2=mat(0x1c302f,.96),seatEdge=mat(0x52635f,.9),stepLight=mat(0xd6b76d,.4,.15,0x171006);
+ function box(w,h,d,x,y,z,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+ function cylinderBetween(a,b,r,m){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(vb,va);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),8),m);o.position.copy(va).add(vb).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());o.castShadow=true;scene.add(o);return o}
+ // A compact, dark neighbourhood-cinema auditorium: burgundy walls, teal side panels,
+ // a low black stage and long connected rows of simple metal-framed seats.
+ box(28,.5,44,0,-.28,8,floor);box(28,14,.65,0,6.7,-15.2,wall);box(.65,14,44,-14,6.7,8,side);box(.65,14,44,14,6.7,8,side);box(28,.5,44,0,14,8,blackTrim);
+ // burgundy wall fields and teal acoustic/door panels like the reference photos
+ box(27.2,8,.08,0,8.8,-14.82,burgundy,false);
+ for(const x of [-13.55,13.55]){
+   box(.08,8,42,x,7.5,7,burgundy,false);
+   for(let z=-10;z<25;z+=8){box(.12,5.2,3.1,x*.985,6.2,z,tealPanel,false);box(.15,5.5,.12,x*.975,6.2,z-1.55,blackTrim,false);box(.15,5.5,.12,x*.975,6.2,z+1.55,blackTrim,false)}
+ }
+ // stage apron and shallow platform under the screen
+ box(22,.72,4.2,0,.25,-11.25,blackTrim);box(21.7,.12,3.95,0,.68,-11.3,stageCarpet);
+ box(21.8,.12,.12,0,.79,-13.25,mat(0x35363a,.65,.25));
+ // aisle-side stair edges and dim practical wall lights
+ for(const x of [-12.35,12.35]){
+   box(.22,.12,23,x,.1,4,mat(0x242528),false);
+   for(let z=-8;z<18;z+=3.4){const lamp=new THREE.PointLight(0xd7b88a,.32,5);lamp.position.set(x,2.2,z);scene.add(lamp);box(.08,.16,.32,x*.985,1.25,z,stepLight,false)}
+ }
+ // understated ceiling beams keep the room enclosed without hiding the screen
+ for(let z=-8;z<26;z+=8)box(27,.18,.24,0,13.35,z,blackTrim,false);
+ // giant curved cinema screen and border
+ box(19.2,8.3,.5,0,6.15,-14.9,mat(0x3c070c,.38,.3));
+ // Create an original cinematic still directly on a canvas: dusk sky, road and a sports car.
+ // This keeps the movie image self-contained and avoids any external image dependency.
+ const movieCanvas=document.createElement("canvas");movieCanvas.width=1600;movieCanvas.height=660;
+ const ctx=movieCanvas.getContext("2d");
+ let sky=ctx.createLinearGradient(0,0,0,660);sky.addColorStop(0,"#111a38");sky.addColorStop(.48,"#8d3540");sky.addColorStop(1,"#f0a05b");ctx.fillStyle=sky;ctx.fillRect(0,0,1600,660);
+ // distant skyline and mountains
+ ctx.fillStyle="#20243a";ctx.beginPath();ctx.moveTo(0,390);for(let x=0;x<=1600;x+=100)ctx.lineTo(x,330+Math.sin(x*.012)*42+Math.cos(x*.027)*25);ctx.lineTo(1600,660);ctx.lineTo(0,660);ctx.closePath();ctx.fill();
+ // glowing horizon
+ const glow=ctx.createRadialGradient(1130,350,10,1130,350,430);glow.addColorStop(0,"#ffcf83aa");glow.addColorStop(1,"#ff8a3500");ctx.fillStyle=glow;ctx.fillRect(650,0,950,660);
+ // road perspective
+ ctx.fillStyle="#11131b";ctx.beginPath();ctx.moveTo(520,660);ctx.lineTo(740,410);ctx.lineTo(1000,410);ctx.lineTo(1420,660);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#e9c18b";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(800,660);ctx.lineTo(870,420);ctx.stroke();
+ // cinematic sports-car silhouette
+ ctx.save();ctx.translate(0,0);ctx.shadowColor="#ff9b55";ctx.shadowBlur=30;
+ ctx.fillStyle="#080d18";ctx.beginPath();ctx.moveTo(390,470);ctx.lineTo(455,420);ctx.quadraticCurveTo(505,380,620,372);ctx.lineTo(840,372);ctx.quadraticCurveTo(910,378,985,425);ctx.lineTo(1090,445);ctx.quadraticCurveTo(1125,455,1138,495);ctx.lineTo(1115,526);ctx.lineTo(405,526);ctx.quadraticCurveTo(370,515,390,470);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle="#283c56";ctx.beginPath();ctx.moveTo(520,416);ctx.quadraticCurveTo(560,382,630,386);ctx.lineTo(820,386);ctx.quadraticCurveTo(875,390,940,435);ctx.lineTo(520,435);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#e4a45f";ctx.fillRect(1015,466,82,9);ctx.fillStyle="#ffcf8d";ctx.fillRect(400,466,48,8);
+ for(const x of [535,1000]){ctx.fillStyle="#070910";ctx.beginPath();ctx.arc(x,520,56,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9299a4";ctx.beginPath();ctx.arc(x,520,27,0,Math.PI*2);ctx.fill();ctx.fillStyle="#202633";ctx.beginPath();ctx.arc(x,520,12,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+ // Film title and subtle frame details
+ ctx.fillStyle="#ffffff";ctx.font="bold 34px Arial";ctx.letterSpacing="12px";ctx.fillText("NOW SHOWING",75,82);
+ ctx.fillStyle="#ffe0bd";ctx.font="bold 22px Arial";ctx.fillText("NIGHT DRIVE",78,122);
+ const movieTexture=new THREE.CanvasTexture(movieCanvas);movieTexture.minFilter=THREE.LinearFilter;movieTexture.magFilter=THREE.LinearFilter;
+ const screenMat=new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide,toneMapped:false});
+ const screenGeo=new THREE.PlaneGeometry(18.4,7.6,36,1);const pos=screenGeo.attributes.position;
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,-.24*(1-(x*x)/(9.2*9.2)));}
+ screenGeo.computeVertexNormals();const screen=new THREE.Mesh(screenGeo,screenMat);screen.position.set(0,6.2,-14.62);scene.add(screen);
+ // subtle screen light wash
+ const screenWash=new THREE.PointLight(0xffa36b,1.5,20);screenWash.position.set(0,4.5,-12.8);scene.add(screenWash);
+ // Tiered floor: the first rows are close to the stage and low; every row behind rises.
+ const platformMats=[];
+ for(let ri=0;ri<10;ri++){
+   const row="JIHGFEDCBA"[ri],z=rowZ(row),y=rowY(row);
+   const pm=mat(ri>=8?0x25201d:0x1b1d20,.96);platformMats.push(pm);
+   box(25,.28,1.58,0,y-.14,z+.22,pm);
+   box(24.7,.045,.055,0,y+.015,z+.98,mat(ri>=8?0x8c6c39:0x555b5b,.6,.3),false);
+   // seats remain aligned to the 2D map, split by the broad central aisle
+   for(let n=19;n>=1;n--)makeSeat(seatX(n),z,y,ri>=8,n);
+   // continuous metal cross rails make the seats read as linked cinema rows
+   for(const zz of [z+.28,z+.69])cylinderBetween([-8.35,y+.48,zz],[8.35,y+.48,zz],.035,steel);
+ }
+ // Central aisle steps: dark treads and small amber edge markers
+ for(let ri=0;ri<10;ri++){
+   const z=rowZ("JIHGFEDCBA"[ri]),y=rowY("JIHGFEDCBA"[ri]);
+   box(.95,.12,1.5,0,y-.04,z+.22,mat(0x111316),false);
+   box(.82,.025,.045,0,y+.035,z+.94,stepLight,false);
+ }
+ // tiny aisle markers and restrained warm wall bounce, matching the dim real room
+ for(let ri=0;ri<10;ri++){const z=rowZ("JIHGFEDCBA"[ri]),y=rowY("JIHGFEDCBA"[ri]);for(let x of [-11.9,11.9]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.18),new THREE.MeshBasicMaterial({color:0xd6b56d}));lamp.position.set(x,y+.08,z+.72);scene.add(lamp)}}
+ for(let z=-9;z<24;z+=7){const l=new THREE.PointLight(0xffc79a,.22,11);l.position.set(0,12.8,z);scene.add(l)}
+ orbit=new THREE.OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.065;orbit.target.set(0,4,-13);orbit.minDistance=3;orbit.maxDistance=48;orbit.maxPolarAngle=Math.PI*.49;orbit.enabled=false;
+ const c=renderer.domElement;
+ c.addEventListener("pointerdown",e=>{if(mode!=="sit")return;drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)});
+ c.addEventListener("pointermove",e=>{if(!drag||mode!=="sit")return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch-=dy*.003;pitch=Math.max(-.48,Math.min(.3,pitch));camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch});
+ const stop=()=>drag=false;c.addEventListener("pointerup",stop);c.addEventListener("pointercancel",stop);
+ window.addEventListener("resize",resize);
+ function animate(){raf=requestAnimationFrame(animate);if(orbit&&orbit.enabled)orbit.update();renderer.render(scene,camera)}animate();
+}
+function makeSeat(x,z,platformY,isGold,num){
+ const g=new THREE.Group();g.position.set(x,platformY,z);
+ // The real auditorium uses modest connected seats, not bulky recliners.
+ const frame=silverMetal,upholstery=isGold?goldLeather:silverLeather;
+ const backMat=isGold?goldLeather:silverLeather;
+ const trim=isGold?goldMetal:silverMetal;
+ function add(geo,m,px,py,pz,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ function softBox(w,h,d,r,m,px,py,pz){const key=[w,h,d,r].join("|");let geo=seatGeometryCache.get(key);if(!geo){const sh=new THREE.Shape(),a=-w/2,b=-h/2;sh.moveTo(a+r,b);sh.lineTo(a+w-r,b);sh.quadraticCurveTo(a+w,b,a+w,b+r);sh.lineTo(a+w,b+h-r);sh.quadraticCurveTo(a+w,b+h,a+w-r,b+h);sh.lineTo(a+r,b+h);sh.quadraticCurveTo(a,b+h,a,b+h-r);sh.lineTo(a,b+r);sh.quadraticCurveTo(a,b,a+r,b);geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:4});geo.translate(0,0,-d/2);seatGeometryCache.set(key,geo)}return add(geo,m,px,py,pz)}
+ // two simple steel legs and a rectangular, slightly curved back panel
+ for(const side of [-1,1]){
+   add(new THREE.CylinderGeometry(.025,.03,.64,8),frame,side*.34,.34,.12);
+   add(new THREE.CylinderGeometry(.025,.025,.88,8),frame,side*.34,.82,.32,-.12);
+   add(new THREE.CylinderGeometry(.027,.027,.73,8),frame,side*.34,.12,-.12,Math.PI/2);
+   // shared-looking arm rests between adjacent seats
+   softBox(.11,.09,.56,.035,trim,side*.405,.73,-.08);
+ }
+ softBox(.72,.17,.68,.075,upholstery,0,.59,-.12);
+ softBox(.72,.83,.17,.055,backMat,0,1.12,.30,-.08);
+ // horizontal upholstery seam and slim outer piping
+ add(new THREE.BoxGeometry(.64,.018,.012),trim,0,1.13,.392);
+ add(new THREE.BoxGeometry(.018,.68,.012),trim,-.32,1.12,.392);
+ add(new THREE.BoxGeometry(.018,.68,.012),trim,.32,1.12,.392);
+ // low-profile number tab on the top edge, subtle enough not to dominate the view
+ add(new THREE.BoxGeometry(.18,.045,.025),frame,0,1.56,.39);
+ scene.add(g);
+}
+function seatPos(){const r=chosen.row,baseY=rowY(r);return{x:seatX(chosen.num),y:baseY+1.48,z:rowZ(r)-.48};}
+function setMode(m){mode=m;$("sit").classList.toggle("active",m==="sit");$("explore").classList.toggle("active",m==="explore");if(!camera||!orbit)return;
+ if(m==="sit"){orbit.enabled=false;const p=seatPos();camera.position.set(p.x,p.y,p.z);yaw=0;pitch=0;camera.rotation.set(0,0,0);camera.lookAt(0,5.5,-14.6);$("hint").textContent="Seated eye-level view · drag to look around"}
+ else{orbit.enabled=true;orbit.target.set(0,4.5,-5);camera.position.set(0,14,24);orbit.update();$("hint").textContent="Explore mode · drag to orbit · pinch or scroll to zoom"}
+}
+function resize(){if(!renderer||!camera)return;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+})();
+</script>
+</body>
+</html>
